@@ -1,0 +1,27 @@
+EEE 4306 - Experiment 1-2: Transformer turns ratio, open circuit and short circuit tests
+Software: LTspice (open a .asc file, press Run, then View > SPICE Error Log for the values)
+
+PART A (turns ratio) - NO LAB READINGS IN THIS SET, values below are simulated only.
+Assumed from the manual diagram: 220 V primary, four 55 V secondary coils; load 239 ohm.
+Coils in series   1      2      3        4
+V2 (V)           55    110    165      220
+V1/V2             4      2   1.333       1
+Loaded, 4 coils: I2 = 0.920 A, I1 = 1.021 A, I0 = 0.192 A.
+I2/I1 = 0.90; I2/(I1 - I0) with plain subtraction = 1.11; true ratio = 1.00 (I0 must be subtracted as a phasor).
+
+PART B, OPEN CIRCUIT (readings)      220 V       170 V
+I0 (A)                               0.192       0.105
+W0 (W)                                  19          11
+cos(phi0)                             0.450       0.616
+Ic = W0/V0 (A)                        0.0864      0.0647
+Im = sqrt(I0^2 - Ic^2) (A)            0.1715      0.0827
+Rc = V0/Ic (ohm)                      2547        2627
+Xm = V0/Im (ohm)                      1283        2056
+Xm falls at 220 V because the core is moving into saturation.
+
+PART B, SHORT CIRCUIT (reading): Vsc = 16 V, Isc = 0.92 A, Wsc = 15 W
+Z01 = Vsc/Isc = 17.39 ohm
+R01 = Wsc/Isc^2 = 17.72 ohm
+R01 > Z01 (power factor 1.02), which is physically impossible, so X01 cannot be found from this reading.
+Likely cause: meter resolution or reading error. The simulation uses R = 17.39 ohm and X = 0.
+All parameters are taken as referred to the winding that was supplied.

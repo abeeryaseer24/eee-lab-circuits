@@ -1,0 +1,7 @@
+*.dat
+*.raw
+*.log
+*.workspace
+*.db
+Thumbs.db
+.DS_Store

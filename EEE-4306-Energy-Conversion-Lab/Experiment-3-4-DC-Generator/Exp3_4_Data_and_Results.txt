@@ -1,0 +1,21 @@
+EEE 4306 - Experiment 3-4: DC generator, open circuit and load readings, N = 1450 rpm
+Software: MATLAB (open Exp3_4_DCGenerator.m and press Run)
+Note: the sheet's I_f column is headed mA, but the values written are in amperes.
+
+Separately excited, no load:  I_f (A)  0.100 0.145 0.165 0.188
+                              E0 (V)     157   200   225   250
+Self excited, no load:        I_f (A)  0.060 0.110 0.155 0.205
+                              E0 (V)     106   150   200   250
+Separately excited, loaded:   I_f (A)  0.100 0.115 0.165 0.223
+                              I_L (A)   0.19  0.22  0.29  0.36
+                              V_T (V)    132   150   200   250
+
+Observations
+1. OCC slope: 1059 ohm (separate), 1003 ohm (self). This is only a rough critical resistance:
+   no low-current points or residual voltage were recorded, and the self excited machine still reached
+   250 V with a field circuit of 250/0.205 = 1220 ohm, so the true value is probably higher.
+2. Load = 4860 || 2400 || 1200 = 687 ohm, and every V_T/I_L is close to it. The load was fixed and I_f was
+   varied, so these readings are NOT the external characteristic (V_T vs I_L at constant excitation).
+3. At I_f = 0.100 A, V_T is 25 V below E0 (0.165 A: 25 V). This includes armature resistance drop, brush drop
+   and armature reaction; they cannot be separated because R_a was not measured.
+4. Self excited load test (Table 4): no readings available.

@@ -1,0 +1,22 @@
+EEE 4302 - Experiment 4: ABCD constants of a transmission line
+Software: LTspice (open the .asc file, press Run, then View > SPICE Error Log for the values)
+
+LAB READINGS
+Open circuit:  V1 = 320 V, V2 = 320.2 V, I1 = 0.002 A
+Short circuit: V1 = 175 V, I1 = 0.54 A,  I2 = 0.52 A
+
+CALCULATION (magnitudes only, no phase angles were measured)
+A = V1/V2 = 320/320.2   = 0.9994
+C = I1/V2 = 0.002/320.2 = 6.25e-6 S
+B = V1/I2 = 175/0.52    = 336.5 ohm
+D = I1/I2 = 0.54/0.52   = 1.038
+Check: AD - BC = 1.036 (ideal 1)
+Note: B = 324 ohm written on the data sheet equals V1/I1; the definition B = V1/I2 gives 336.5 ohm.
+
+SIMULATION (pi model: series L = 1.0712 H, shunt 9.95 nF at each end)
+Assumption: the series impedance is taken as purely inductive, because R and X were not measured separately.
+Quantity      Lab       LTspice
+V2 (open)   320.2 V    320.4 V
+I1 (open)   0.002 A    0.0020 A
+I2 (short)  0.52 A     0.520 A
+I1 (short)  0.54 A     0.520 A  (3.8% lower; a symmetrical line gives D = A)

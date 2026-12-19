@@ -1,0 +1,17 @@
+EEE 4302 - Experiment 2: Vector relationship in 3-phase transformer connections
+Software: MATLAB R2024b, Simulink + Simscape Electrical
+
+HOW TO RUN: open any Exp2_<group>.slx and press Run. The scope shows HV line voltage V_RY and LV line voltage v_ry.
+Setup (assumed values, no readings were taken in the lab): 400 V line-line, 50 Hz, winding turns ratio 2:1.
+
+Group  Chart(deg)  Simulated(deg)  HV(V)  LV(V)  HV/LV line ratio
+Yy0         0            0          400   200.0   2.000
+Dd0         0            0          400   200.0   2.000
+Yy6       180          180          400   200.0   2.000
+Dd6       180          180          400   200.0   2.000
+Dy1       -30          -30          400   346.4   1.155
+Yd1       -30          -30          400   115.5   3.464
+Dy11      +30          +30          400   346.4   1.155
+Yd11      +30          +30          400   115.5   3.464
+
+Negative = LV lags HV. Same windings (a = 2), but the line ratio is a (Yy, Dd), a/sqrt3 (Dy), a*sqrt3 (Yd).
