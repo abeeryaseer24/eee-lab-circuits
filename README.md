@@ -19,6 +19,10 @@ Simulation files from my third-semester EEE lab courses at IUT: logic circuits i
 
 **EEE 4306, energy conversion.** Experiments 1 and 2 cover the transformer turns ratio, the open circuit test at two voltages and the short circuit test in LTspice. Experiments 3 and 4 plot the open circuit and load characteristics of a DC generator from the lab readings with a MATLAB script.
 
+## Project: city traffic signal control
+
+[smart-traffic-control](smart-traffic-control) is a project outside the lab courses: a gate-level junction controller with an emergency override in LTspice, and a 4×4 street grid in MATLAB comparing fixed, actuated and max pressure signal timing. It has its own README and report.
+
 ## Opening the files
 
 | Extension | Open with |

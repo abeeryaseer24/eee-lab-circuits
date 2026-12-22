@@ -1,0 +1,104 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{mathpazo,helvet,graphicx,xcolor,amsmath,array,fancyhdr,titlesec,caption,float}
+\usepackage[left=2cm,right=2cm,top=2.3cm,bottom=2.3cm]{geometry}
+\definecolor{red}{HTML}{B3261E}
+\linespread{1.2}\setlength{\parskip}{7pt}\setlength{\parindent}{0pt}
+\titleformat{\section}{\sffamily\bfseries\Large}{\color{red}\thesection}{0.7em}{}[\vspace{-4pt}{\color{red}\titlerule}]
+\titleformat{\subsection}{\sffamily\bfseries\large}{\color{red}\thesubsection}{0.7em}{}
+\captionsetup{font=small,labelfont=bf}
+\pagestyle{fancy}\fancyhf{}\lhead{\small City traffic signal control}\rhead{\small\thepage}
+\renewcommand{\arraystretch}{1.35}
+\newcommand{\key}[1]{\textcolor{red}{\textbf{#1}}}
+\begin{document}
+{\sffamily\bfseries\LARGE City Traffic Signal Control\par}
+{\sffamily\large A gate-level junction controller in LTspice and a 4$\times$4 street grid in MATLAB\par}
+Md. Talha Yaseer Abeer, Department of EEE, Islamic University of Technology\\ December 2026
+
+\section*{Symbols}
+\begin{tabular}{|l|p{12.5cm}|}\hline
+$Q_3Q_2Q_1Q_0$ & state of the 4-bit phase counter, 0 to 15\\ \hline
+$Y$ & $Q_2Q_1$, true in the last two ticks of each half cycle\\ \hline
+NS, EW & north--south road and east--west road\\ \hline
+G, Y, R & green, yellow and red lamp\\ \hline
+$E_{\text{NS}}$, $E_{\text{EW}}$ & emergency vehicle request from that road\\ \hline
+$q$ & number of vehicles waiting on an approach\\ \hline
+\end{tabular}
+
+\section{What the project does}
+The project has two parts. The first is a signal controller for one four-way junction, built from logic gates and D flip-flops. It runs the normal light sequence and changes it when an emergency vehicle asks for a road. The second is a simulation of sixteen junctions, used to find out which switching rule keeps vehicles waiting for the shortest time.
+
+The main results are these. Switching on detected queues cut mean delay by \key{27\% to 39\%} against fixed timing. Giving an ambulance priority cut its mean crossing time from \key{100.3 s to 63 s}.
+
+\section{Junction controller}
+\subsection{Normal sequence}
+A 4-bit counter steps once per clock tick. One tick stands for 5 s of road time and is simulated as 1 ms. $Q_3$ chooses the road and $Y=Q_2Q_1$ separates yellow from green:
+\[\text{NS}_G=\overline{Q_3}\,\overline{Y},\quad \text{NS}_Y=\overline{Q_3}\,Y,\quad \text{EW}_G=Q_3\,\overline{Y},\quad \text{EW}_Y=Q_3\,Y\]
+This gives 30 s of green and 10 s of yellow for each road, an 80 s cycle. A road shows red when it has neither green nor yellow.
+
+\subsection{Emergency override}
+If the requesting road already has green, the counter \key{holds} its state. If the other road has green, the counter \key{skips} to that road's yellow (state $\text{x}110$). The crossing road therefore always sees a yellow before it turns red. NS takes priority if both requests arrive together.
+
+Before simulating in LTspice, the next-state logic was checked in a script over all 16 states and 4 input combinations. In none of the 64 cases did both roads get right of way, and no green ended without a yellow.
+
+\subsection{A fault found in simulation}
+The first LTspice run showed narrow false pulses on the yellow outputs (Figure~\ref{g}). The logic was correct on paper, but $Q_3$ and $Y$ do not change at exactly the same instant because each gate has a delay. For a moment the decoder saw a combination that was not there. Four D flip-flops clocked on the opposite clock edge now sample the decoder after it has settled, and the pulses are gone (Figure~\ref{w}).
+
+\begin{figure}[H]\centering\includegraphics[width=.66\linewidth]{wave_glitch.png}
+\caption{First version, LTspice screenshot. Note the spikes on V(ew\_y).}\label{g}\end{figure}
+In the final run, EW green is cut short by the NS request at 28 ms and NS stays green until the request has passed. The EW request at 50 ms arrives just after NS has turned green, so NS gets \key{only one tick (5 s)} of green before its yellow. A real controller would enforce a minimum green, which this design does not yet have.
+
+\clearpage
+\begin{figure}[H]\centering\includegraphics[width=.70\linewidth]{schematic.png}
+\caption{Final schematic in LTspice. Nets with the same name are connected.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=.70\linewidth]{wave_final.png}
+\caption{Final LTspice run. NS request from 28 ms to 34 ms, EW request from 50 ms to 62 ms.}\label{w}\end{figure}
+
+
+\clearpage
+\section{Street grid in MATLAB}
+\subsection{Model}
+Sixteen junctions form a square grid. Vehicles enter at the boundary at random, take 15 s to travel between junctions, and turn left or right with probability 0.15 each. A green approach discharges 0.5 vehicles per second. Every change of phase costs 4 s in which nobody moves. Each run covers one hour, and the first 10 minutes are left out of the averages.
+
+Three switching rules were compared:
+
+\textbf{Fixed time.} Each road gets the same green. To keep the comparison fair, the best of 15, 20, 30 and 45 s was picked at every traffic level, using separate random seeds.
+
+\textbf{Actuated.} After at least 10 s of green, switch when the green road has emptied or has had 60 s, provided the other road has a queue.
+
+\textbf{Max pressure.} Every 5 s, give green to the road with the larger sum of $q_{\text{here}}-q_{\text{downstream}}$. This is a simplified form that counts only the straight-ahead downstream queue.
+
+\subsection{Delay}
+Each value is the mean of 10 runs.
+\begin{center}\begin{tabular}{|c|c|c|c|c|}\hline
+Arrivals per entry & Fixed green & Fixed & Actuated & Max pressure\\
+(vehicles/h) & used (s) & delay (s) & delay (s) & delay (s)\\ \hline
+150&20&37.5&\key{23.6}&26.9\\ \hline
+225&20&42.3&\key{27.3}&30.2\\ \hline
+300&20&47.9&\key{30.1}&33.7\\ \hline
+375&20&53.9&\key{32.7}&37.9\\ \hline
+450&30&59.9&\key{36.4}&45.4\\ \hline
+525&30&64.9&\key{42.4}&60.8\\ \hline
+600&30&73.1&\key{53.0}&102.7\\ \hline
+\end{tabular}\end{center}
+\begin{figure}[H]\centering\includegraphics[width=.9\linewidth]{delay_vs_demand.png}
+\caption{Mean queueing delay, plotted in MATLAB.}\end{figure}
+
+The actuated rule was best at every level tested. Max pressure did well in light traffic but became worse than fixed timing at 600 vehicles per hour. A likely reason is that it changes phase too readily when both queues are long, and each change wastes 4 s. I did not test this by counting the switches.
+
+\subsection{Ambulance priority}
+An ambulance crosses the second row from west to east at 450 vehicles per hour under actuated control. With priority, each junction turns green for it while it approaches.
+\begin{figure}[H]\centering\includegraphics[width=.9\linewidth]{ambulance.png}
+\caption{Crossing time in ten runs, plotted in MATLAB.}\end{figure}
+Without priority the time varied from 82 s to 135 s. With priority it was \key{63 s in every run}. The model lets the ambulance move only when at most one vehicle is queued ahead of it, so it cannot overtake. The extra delay that priority causes to other drivers was not measured.
+
+\section{Limits and next steps}
+The grid model has no lane changing, no pedestrians and no spill-back: a road can hold any number of vehicles. Arrival rates are assumed and not measured from any real city. The controller and the grid are separate models, and the gate circuit implements only the fixed sequence with override.
+
+The next steps would be a minimum green in the circuit, limited road capacity in the grid, traffic counts from a real junction, and a hardware build with counter and gate ICs.
+
+\section{Tools}
+LTspice for the circuit and its waveforms, MATLAB R2024b for the grid and its plots.
+
+\vfill
+\begin{center}\rule{4cm}{0.4pt}\\ \sffamily Created by Md. Talha Yaseer Abeer\\ \textcopyright\ 2026 Md. Talha Yaseer Abeer. All rights reserved.\end{center}
+\end{document}
