@@ -1,0 +1,5 @@
+plan,cycle_s,green_dir2,green_dir5,green_dir8,green_dir11,delay_s_per_pcu,left_in_queue_pcu
+"equal split, 120 s",120,26.0,26.0,26.0,26.0,204.7,267.5
+"split by vehicle count, 120 s",120,26.8,27.2,18.0,32.0,107.2,107.3
+"split by PCU, 120 s",120,27.6,27.6,18.5,30.3,97.7,90.2
+"split by PCU, Webster cycle",194,47.2,47.3,31.6,51.9,87.8,72.9

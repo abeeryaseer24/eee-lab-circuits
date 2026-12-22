@@ -1,5 +1,7 @@
 # City traffic signal control
 
+**[Read the report (PDF)](docs/City_Traffic_Signal_Control.pdf)**
+
 A junction signal controller built from logic gates in LTspice, and a 4×4 street grid in MATLAB that compares three switching rules.
 
 ![LTspice waveforms](docs/wave_final.png)

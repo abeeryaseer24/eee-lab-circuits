@@ -21,7 +21,15 @@ Simulation files from my third-semester EEE lab courses at IUT: logic circuits i
 
 ## Project: city traffic signal control
 
-[smart-traffic-control](smart-traffic-control) is a project outside the lab courses: a gate-level junction controller with an emergency override in LTspice, and a 4×4 street grid in MATLAB comparing fixed, actuated and max pressure signal timing. It has its own README and report.
+[smart-traffic-control](smart-traffic-control) is a project outside the lab courses: a gate-level junction controller with an emergency override in LTspice, and a 4×4 street grid in MATLAB comparing fixed, actuated and max pressure signal timing. It has its own README.
+
+**[Read the report (PDF)](smart-traffic-control/docs/City_Traffic_Signal_Control.pdf)**
+
+## Project: power and traffic studies for Bangladesh
+
+[bangladesh-studies](bangladesh-studies) holds three MATLAB simulations: under-frequency load shedding, battery and solar backup for load-shedding hours, and signal timing for Dhaka's mixed traffic.
+
+**[Read the report (PDF)](bangladesh-studies/docs/Power_and_Traffic_Studies_Bangladesh.pdf)**
 
 ## Opening the files
 

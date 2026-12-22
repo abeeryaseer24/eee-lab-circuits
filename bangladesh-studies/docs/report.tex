@@ -1,0 +1,114 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{mathpazo,helvet,graphicx,xcolor,amsmath,array,fancyhdr,titlesec,caption,float}
+\usepackage[left=2cm,right=2cm,top=2.3cm,bottom=2.3cm]{geometry}
+\definecolor{red}{HTML}{B3261E}
+\linespread{1.2}\setlength{\parskip}{7pt}\setlength{\parindent}{0pt}
+\titleformat{\section}{\sffamily\bfseries\Large}{\color{red}\thesection}{0.7em}{}[\vspace{-4pt}{\color{red}\titlerule}]
+\titleformat{\subsection}{\sffamily\bfseries\large}{\color{red}\thesubsection}{0.7em}{}
+\captionsetup{font=small,labelfont=bf}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Power and traffic studies for Bangladesh}\rhead{\small\thepage}
+\renewcommand{\arraystretch}{1.35}
+\newcommand{\key}[1]{\textcolor{red}{\textbf{#1}}}
+\begin{document}
+{\sffamily\bfseries\LARGE Three Power and Traffic Studies for Bangladesh\par}
+{\sffamily\large Grid load shedding, home backup and signal timing, simulated in MATLAB\par}
+Md. Talha Yaseer Abeer, Department of EEE, Islamic University of Technology\\ December 2026
+
+\section*{Symbols}
+\begin{tabular}{|l|p{12.3cm}|}\hline
+$f$, $f_0$, $\Delta f$ & grid frequency, its nominal 50 Hz, and $f-f_0$\\ \hline
+$H$, $D$, $R$ & inertia constant (s), load damping, governor droop\\ \hline
+$\Delta P_L$, $\Delta P_g$, $\Delta P_s$ & lost generation, governor response, load shed (per unit of load)\\ \hline
+$N$, $P_{\text{load}}$, $P_{\text{PV}}$ & outage hours per day, household load, panel rating\\ \hline
+$G$, $PR$ & daily solar energy on a flat surface, panel performance ratio\\ \hline
+$\eta_c$, $\eta_i$ & battery charging efficiency, inverter efficiency\\ \hline
+PCU & passenger car unit: one car counts as 1\\ \hline
+$q_i$, $s$ & flow on approach $i$ and saturation flow (PCU/h)\\ \hline
+$Y$, $L$, $C_0$ & sum of $q_i/s$, lost time per cycle, Webster cycle length\\ \hline
+\end{tabular}
+
+All plots and tables of results come from MATLAB R2024b. The numbers marked as assumed are my own choices, and a different choice changes the answers.
+
+\section{Saving the grid with load shedding}
+When a large generator trips, demand exceeds supply and the frequency falls. Under-frequency relays disconnect some load to stop the fall. I modelled the whole grid as one machine:
+\[\frac{d\,\Delta f}{dt}=\frac{f_0}{2H}\left(-\Delta P_L+\Delta P_g+\Delta P_s-D\,\frac{\Delta f}{f_0}\right)\]
+Assumed values: load 13\,000 MW with $H=5$ s at peak and 8\,000 MW with $H=3.5$ s off-peak, $D=1$, $R=0.05$, governor time constant 8 s, spinning reserve 3\% and relay delay 0.2 s. A run fails if $f$ goes below 48 Hz or above 52 Hz.
+
+Four schemes were compared: no shedding; the three stages recorded for the November 2014 blackout in an EU study (48.9, 48.8 and 48.7 Hz; 69, 356 and 576 MW); five stages that I chose (49.2 to 48.4 Hz, 35\% of load in total); and the same five stages with an extra early block when the frequency is falling fast.
+
+\begin{table}[H]\centering
+\begin{tabular}{|l|c|c|}\hline
+Largest generation loss survived & Peak (MW) & Off-peak (MW)\\ \hline
+No shedding & 850 & 500\\ \hline
+2014 three stages & 1800 & 1400\\ \hline
+Five stages & 2700 & 1600\\ \hline
+Five stages + rate of change & \key{3350} & \key{1950}\\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=.74\linewidth]{frequency_2000MW.png}
+\caption{Loss of 2000 MW at peak load, plotted in MATLAB.}\end{figure}
+
+With no shedding, or with the 2014 stages, the 2000 MW loss takes the frequency below 48 Hz. The five stages hold it at 48.78 Hz. With the rate-of-change block the lowest value is 48.98 Hz and the frequency settles at 50.56 Hz instead of 50.99 Hz. Both end above 50 Hz, so both shed more load than was strictly needed.
+
+This is a single-bus model. It has no transmission lines, voltage collapse or plants tripping one after another, and the 2014 settings are not necessarily the ones in use today.
+
+\section{Backup for load-shedding hours}
+The load is a small flat's essentials, assumed to be $P_{\text{load}}=350$ W (three fans, four LED lamps, router and laptop). Outages come in one-hour blocks, more often in the evening. The sun is taken at $G=3.0$ kWh/m$^2$/day, the December value reported for Dhaka, with random cloudy days. A year of such days was run for each design. Other assumed values: $PR=0.75$, $\eta_i=0.85$, a 300 W grid charger, and usable battery depth of 50\% for lead-acid and 90\% for LiFePO$_4$.
+
+The table gives the smallest nominal battery, tried in steps of 300 Wh from 600 Wh (the smallest tried), that supplies at least 95\% of the outage energy.
+
+\begin{table}[H]\centering
+\begin{tabular}{|c|l|c|c|c|c|}\hline
+$N$ (h/day) & Battery & Grid charged & 600 W panel & 800 W panel & 1200 W panel\\ \hline
+2 & lead-acid & 900 & 2100 & 2100 & 1800\\ \hline
+2 & LiFePO$_4$ & 600 & 1200 & 1200 & 1200\\ \hline
+4 & lead-acid & 1800 & none & none & 3000\\ \hline
+4 & LiFePO$_4$ & 900 & none & 2400 & 1800\\ \hline
+6 & lead-acid & 2400 & none & none & none\\ \hline
+6 & LiFePO$_4$ & 1200 & none & none & 3000\\ \hline
+\end{tabular}
+\caption{Battery needed in Wh. ``None'' means 9000 Wh was still not enough.}
+\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=.68\linewidth]{served_vs_battery.png}
+\caption{Solar charging only, 4 hours of outage per day, plotted in MATLAB.}\end{figure}
+
+The curves level off because a small panel cannot collect a day's need, however large the battery is. For LiFePO$_4$ the panel must be at least
+\[P_{\text{PV}}\ge\frac{N\,P_{\text{load}}}{\eta_i\,\eta_c\,PR\,G}\]
+which with $\eta_c=0.95$ is about 385 W, 770 W and 1155 W for 2, 4 and 6 hours. The simulation agrees: \key{size the panel first, then the battery}.
+
+A grid-charged IPS needs the smallest battery, but it puts the load back on the grid later. For 4 hours of outage it draws 1.68 kWh a day with LiFePO$_4$ and 2.01 kWh with lead-acid, to deliver at most 1.4 kWh.
+
+\section{Signal timing for Dhaka's mixed traffic}
+A published study of the Gulshan-2 intersection lists classified counts for four through movements (directions 2, 5, 8 and 11). I read them as the 09:00 to 10:00 peak hour, which its text suggests but the table does not state. The study's PCU values are: bus or medium truck 3, rickshaw 2, car 1, motorcycle 0.75, autorickshaw 0.75, bicycle 0.5. This gives 811.5, 813.5, 544.25 and 892.5 PCU/h.
+
+Assumed: each approach has its own phase, $s=3600$ PCU/h, 4 s is lost per phase and arrivals are random. Webster's formula gives
+\[Y=\sum_i \frac{q_i}{s}=0.850,\qquad C_0=\frac{1.5L+5}{1-Y}=\frac{1.5(16)+5}{1-0.850}\approx 194\ \text{s}\]
+Each plan was simulated for one hour after a 10 minute warm-up, and the result averaged over 20 runs.
+
+\begin{table}[H]\centering
+\begin{tabular}{|l|c|c|c|}\hline
+Plan & Cycle (s) & Delay (s/PCU) & Left in queue (PCU)\\ \hline
+Equal green for all & 120 & 204.7 & 268\\ \hline
+Green by vehicle count & 120 & 107.2 & 107\\ \hline
+Green by PCU & 120 & 97.7 & 90\\ \hline
+Green by PCU, Webster cycle & 194 & \key{87.8} & 73\\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=.68\linewidth]{delay_vs_cycle.png}
+\caption{Delay against cycle length for three saturation flows, plotted in MATLAB.}\end{figure}
+
+Splitting the green according to traffic matters most. Counting in PCU instead of vehicles lowers delay by a further 9\%. The sweep also shows that 194 s is not the best cycle here: at $s=3600$ the lowest delay is \key{83.0 s at a 150 s cycle}. Webster's formula becomes unreliable as $Y$ approaches 1. The best cycle moves from about 130 s to 200 s when $s$ changes from 3800 to 3400, so saturation flow should be measured at the site before any timing is set. Turning traffic, pedestrians and blocked exits are not modelled.
+
+\section*{Sources}
+\begin{enumerate}
+\item Institute of Energy and Sustainable Development, \emph{Study on Grid Stability in Bangladesh}, final report for the EU, January 2023.
+\item A. Tahsin, A. F. Nafis and N. U. Ahmed, ``Impact of a dedicated bicycle lane at a selected intersection,'' \emph{Lecture Notes in Civil Engineering} 512, Springer, 2024.
+\item A. M. Aziz-ul Huq, ``Global solar radiation on horizontal surface in Dhaka,'' \emph{Journal of Mechanical Engineering Research and Developments}, vol. 16.
+\end{enumerate}
+
+\vfill
+\begin{center}\sffamily\small\rule{5cm}{0.4pt}\\ Created by Md. Talha Yaseer Abeer\\ \textcopyright\ 2026 Md. Talha Yaseer Abeer. All rights reserved.\end{center}
+\end{document}

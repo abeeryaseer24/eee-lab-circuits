@@ -1,0 +1,5 @@
+scheme,min_frequency_Hz,final_frequency_Hz,load_shed_MW,survived
+none,48.00,48.00,0,0
+recorded2014,48.00,48.00,1001,0
+staged,48.78,50.99,2210,1
+adaptive,48.98,50.56,2118,1

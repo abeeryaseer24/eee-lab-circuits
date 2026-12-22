@@ -1,0 +1,9 @@
+case,scheme,largest_loss_survived_MW,largest_loss_percent
+Peak,none,850,6.5
+Peak,recorded2014,1800,13.8
+Peak,staged,2700,20.8
+Peak,adaptive,3350,25.8
+Off-peak,none,500,6.2
+Off-peak,recorded2014,1400,17.5
+Off-peak,staged,1600,20.0
+Off-peak,adaptive,1950,24.4
